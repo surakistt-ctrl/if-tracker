@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IF Tracker App</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<style>
+:root {
+  /* กำหนดชุดสีหลักที่หายไปในโค้ดเดิม */
+  --font-sans: 'Prompt', sans-serif;
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f7f9fa;
+  --color-text-primary: #1f2937;
+  --color-text-secondary: #6b7280;
+  --color-border-secondary: #d1d5db;
+  --color-border-tertiary: #e5e7eb;
+  --border-radius-md: 8px;
+  --border-radius-lg: 16px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body { background-color: #f0f2f5; font-family: var(--font-sans); color: var(--color-text-primary); }
+.app-container { max-width: 680px; margin: 0 auto; background: var(--color-background-primary); min-height: 100vh; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+.app{padding:1.5rem}
+.tabs{display:flex;gap:4px;margin-bottom:1.5rem;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:4px}
+.tab{flex:1;padding:8px 4px;border:none;background:transparent;cursor:pointer;border-radius:6px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans);transition:all .15s}
+.tab.active{background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500;border:0.5px solid var(--color-border-tertiary);box-shadow: 0 1px 2px rgba(0,0,0,0.05)}
+.section{display:none}.section.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem;box-shadow: 0 1px 3px rgba(0,0,0,0.02)}
+.label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.big-num{font-size:40px;font-weight:500;color:var(--color-text-primary);line-height:1}
+.btn-primary{width:100%;padding:12px;background:#1D9E75;color:#fff;border:none;border-radius:var(--border-radius-md);font-size:15px;font-weight:500;cursor:pointer;font-family:var(--font-sans);transition:all .15s}
+.btn-primary:hover{opacity:.9; transform: translateY(-1px);}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-secondary{width:100%;padding:10px;background:transparent;color:var(--color-text-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;font-family:var(--font-sans);margin-top:8px}
+.btn-secondary:hover{background:var(--color-background-secondary)}
+.insight{display:flex;gap:10px;padding:10px 12px;border-radius:var(--border-radius-md);margin-bottom:8px;align-items:flex-start;border:0.5px solid var(--color-border-tertiary)}
+.insight.green{background:#E1F5EE;border-color:#9FE1CB}
+.insight.amber{background:#FAEEDA;border-color:#FAC775}
+.insight.blue{background:#E6F1FB;border-color:#B5D4F4}
+.insight.red{background:#FCEBEB;border-color:#F7C1C1}
+.insight.purple{background:#EEEDFE;border-color:#CECBF6}
+.insight-icon{font-size:18px;margin-top:1px;flex-shrink:0}
+.insight-text{font-size:13px;color:var(--color-text-primary);line-height:1.5}
+.insight-title{font-weight:500;font-size:13px;margin-bottom:2px}
+.proto-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1rem}
+.proto-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px;cursor:pointer;transition:all .15s;background:var(--color-background-primary)}
+.proto-card:hover{border-color:var(--color-border-secondary)}
+.proto-card.sel{border:2px solid #1D9E75;background:#E1F5EE}
+.proto-card.sel .p-name,.proto-card.sel .p-ratio{color:#0F6E56}
+.p-name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.p-ratio{font-size:19px;font-weight:500;color:#1D9E75;margin:4px 0}
+.p-detail{font-size:11px;color:var(--color-text-secondary)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:1rem 0}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center}
+.stat-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-label{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.meal-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.meal-time{font-size:12px;font-weight:500;min-width:52px;color:#1D9E75;padding-top:2px}
+.meal-desc{font-size:13px;color:var(--color-text-primary);flex:1;line-height:1.4}
+.meal-badge{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--color-background-secondary);color:var(--color-text-secondary);white-space:nowrap}
+.history-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px}
+.badge.done{background:#E1F5EE;color:#0F6E56}
+.badge.fail{background:#FCEBEB;color:#A32D2D}
+.ring-wrap{display:flex;justify-content:center;margin:1rem 0}
+.phase-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--color-text-secondary);margin-top:6px}
+.phase-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+input[type=time]{padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:14px;background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);width:100%}
+.select-el{padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:14px;background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans)}
+.screen-overlay{background:rgba(0,0,0,.45);border-radius:var(--border-radius-lg);padding:2rem;display:flex;align-items:center;justify-content:center;min-height:520px; position:absolute; top:0; left:0; width:100%; height:100%; z-index: 100;}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:1.5rem;max-width:480px;width:100%;box-shadow: 0 10px 25px rgba(0,0,0,0.1)}
+.check-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer}
+.check-row:last-child{border-bottom:none}
+.checkbox{width:18px;height:18px;border:1.5px solid var(--color-border-secondary);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .15s}
+.checkbox.checked{background:#1D9E75;border-color:#1D9E75}
+.check-text{font-size:13px;color:var(--color-text-primary);line-height:1.5}
+.check-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.food-tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:4px 10px;border-radius:99px;margin:3px;border:0.5px solid}
+.food-tag.good{background:#E1F5EE;border-color:#9FE1CB;color:#085041}
+.food-tag.bad{background:#FCEBEB;border-color:#F7C1C1;color:#791F1F}
+.food-tag.ok{background:#FAEEDA;border-color:#FAC775;color:#633806}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}
+</style>
+</head>
+<body>
+<div class="app-container" style="position: relative;">
+<div class="app">
+<h2 class="sr-only">Intermittent Fasting App — ระบบวางแผน IF อ้างอิงงานวิจัย</h2>
+
+<div id="safety-screen">
+  <div class="screen-overlay">
+    <div class="modal">
+      <div style="text-align:center;margin-bottom:1.25rem">
+        <div style="width:48px;height:48px;border-radius:50%;background:#FAEEDA;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">
+          <i class="ti ti-shield-check" style="font-size:24px;color:#854F0B" aria-hidden="true"></i>
+        </div>
+        <p style="font-size:16px;font-weight:500;color:var(--color-text-primary)">การคัดกรองความปลอดภัย</p>
+        <p style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">อ้างอิงข้อบ่งชี้ทางคลินิกจากงานวิจัย</p>
+      </div>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px">กรุณาทำเครื่องหมายที่ช่องที่ตรงกับสถานะของคุณ หากไม่มีข้อใดตรง กดดำเนินการต่อได้เลย</p>
+      <div id="safety-checks">
+        <div class="check-row" onclick="toggleCheck(0)">
+          <div class="checkbox" id="chk-0"><i class="ti ti-check" style="font-size:12px;color:#fff" aria-hidden="true"></i></div>
+          <div><div class="check-text">สตรีมีครรภ์หรือให้นมบุตร</div><div class="check-sub">ต้องการพลังงานและสารอาหารสูงเพื่อทารก ไม่เหมาะกับการจำกัดสารอาหาร</div></div>
+        </div>
+        <div class="check-row" onclick="toggleCheck(1)">
+          <div class="checkbox" id="chk-1"><i class="ti ti-check" style="font-size:12px;color:#fff" aria-hidden="true"></i></div>
+          <div><div class="check-text">ผู้ป่วยเบาหวานชนิดที่ 1 หรือใช้อินซูลิน/ยา Sulphonylureas</div><div class="check-sub">เสี่ยงภาวะน้ำตาลตกเฉียบพลัน (Hypoglycemia) อันตรายถึงชีวิต</div></div>
+        </div>
+        <div class="check-row" onclick="toggleCheck(2)">
+          <div class="checkbox" id="chk-2"><i class="ti ti-check" style="font-size:12px;color:#fff" aria-hidden="true"></i></div>
+          <div><div class="check-text">มีประวัติพฤติกรรมการกินผิดปกติ (Eating Disorders)</div><div class="check-sub">การจำกัดเวลากินอาจกระตุ้น Binge eating หรือ Bulimia</div></div>
+        </div>
+        <div class="check-row" onclick="toggleCheck(3)">
+          <div class="checkbox" id="chk-3"><i class="ti ti-check" style="font-size:12px;color:#fff" aria-hidden="true"></i></div>
+          <div><div class="check-text">ผู้สูงอายุที่มีภาวะเปราะบาง (Frailty) หรือภาวะ Sarcopenia</div><div class="check-sub">เสี่ยงสูญเสียมวลกล้ามเนื้อ อ่อนแอ และเพิ่มความเสี่ยงหกล้ม</div></div>
+        </div>
+      </div>
+      <div id="safety-warning" style="display:none;margin-top:10px" class="insight red">
+        <i class="ti ti-alert-triangle insight-icon" style="color:#A32D2D" aria-hidden="true"></i>
+        <div>
+          <div class="insight-title" style="color:#791F1F">ควรปรึกษาแพทย์ก่อน</div>
+          <div class="insight-text" style="color:#A32D2D" id="safety-warn-text">สภาวะที่เลือกมีข้อควรระวังทางคลินิก กรุณาปรึกษาแพทย์ก่อนเริ่ม IF</div>
+        </div>
+      </div>
+      <button id="safety-btn" class="btn-primary" style="margin-top:1rem" onclick="passSafety()">
+        <i class="ti ti-check" aria-hidden="true"></i> ฉันไม่มีข้อใดข้างต้น — เริ่มใช้งาน
+      </button>
+      <button class="btn-secondary" onclick="passSafetyAnyway()">รับทราบความเสี่ยง และเข้าใช้งานภายใต้การดูแลแพทย์</button>
+    </div>
+  </div>
+</div>
+
+<div id="main-app" style="display:none">
+  <div style="margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between">
+    <div>
+      <p style="font-size:20px;font-weight:500;color:var(--color-text-primary)">IF Tracker</p>
+      <p style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">อิงงานวิจัยระดับเซลล์และ Chrononutrition</p>
+    </div>
+    <button onclick="resetSafety()" style="background:transparent;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px 10px;cursor:pointer;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">
+      <i class="ti ti-shield-check" aria-hidden="true"></i> ตรวจสุขภาพ
+    </button>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('timer')"><i class="ti ti-clock" aria-hidden="true"></i> จับเวลา</button>
+    <button class="tab" onclick="switchTab('circadian')"><i class="ti ti-sun" aria-hidden="true"></i> นาฬิกาชีวิต</button>
+    <button class="tab" onclick="switchTab('meal')"><i class="ti ti-salad" aria-hidden="true"></i> อาหาร</button>
+    <button class="tab" onclick="switchTab('stats')"><i class="ti ti-chart-bar" aria-hidden="true"></i> สถิติ</button>
+  </div>
+
+  <div id="tab-timer" class="section active">
+    <div class="card">
+      <div class="label">โปรโตคอลที่ใช้งาน</div>
+      <p id="cur-proto-name" style="font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px">TRE 16:8 — Early TRE (แนะนำ)</p>
+      <p id="cur-proto-desc" style="font-size:12px;color:var(--color-text-secondary)">อด 16 ชม. · กิน 8 ชม. · สอดคล้องนาฬิกาชีวภาพ</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="ring-wrap">
+        <svg width="200" height="200" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="85" fill="none" stroke="var(--color-border-tertiary)" stroke-width="12"/>
+          <circle id="ring-fast" cx="100" cy="100" r="85" fill="none" stroke="#B4B2A9" stroke-width="12" stroke-dasharray="534" stroke-dashoffset="534" transform="rotate(-90 100 100)" style="transition:stroke-dashoffset 1s"/>
+          <circle id="ring-prog" cx="100" cy="100" r="85" fill="none" stroke="#1D9E75" stroke-width="12" stroke-linecap="round" stroke-dasharray="534" stroke-dashoffset="534" transform="rotate(-90 100 100)" style="transition:stroke-dashoffset 1s"/>
+          <text id="ring-pct" x="100" y="95" text-anchor="middle" font-size="30" font-weight="500" fill="var(--color-text-primary)">0%</text>
+          <text id="ring-status" x="100" y="118" text-anchor="middle" font-size="12" fill="var(--color-text-secondary)">ยังไม่เริ่ม</text>
+        </svg>
+      </div>
+      <div id="timer-display" class="big-num" style="text-align:center;margin-bottom:4px">00:00:00</div>
+      <p id="timer-sub" style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem">กดเริ่มเพื่อเริ่มการอด</p>
+      <div style="margin-bottom:1rem">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:6px">เวลาที่เริ่มอด</div>
+        <input type="time" id="start-time-input" value="20:00"/>
+      </div>
+      <button id="main-btn" class="btn-primary" onclick="toggleFast()">
+        <i class="ti ti-player-play" aria-hidden="true"></i> เริ่มการอดอาหาร
+      </button>
+    </div>
+    <div id="phase-insight" class="insight green" style="display:none">
+      <i class="ti ti-leaf insight-icon" style="color:#1D9E75" aria-hidden="true"></i>
+      <div>
+        <div class="insight-title" id="phase-title">กำลังอด</div>
+        <div class="insight-text" id="phase-body">ร่างกายกำลังเผาผลาญไกลโคเจนในตับ</div>
+      </div>
+    </div>
+    <div style="margin-bottom:.5rem">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);margin-bottom:4px">
+        <span>เฟสการอด</span><span id="phase-hrs-label">0 / 16 ชม.</span>
+      </div>
+      <div style="display:flex;border-radius:99px;overflow:hidden;height:8px;gap:1px">
+        <div style="background:#E1F5EE;width:25%"></div>
+        <div style="background:#9FE1CB;width:25%"></div>
+        <div style="background:#5DCAA5;width:25%"></div>
+        <div style="background:#1D9E75;width:25%"></div>
+      </div>
+      <div class="phase-legend" style="margin-top:6px">
+        <span><span class="phase-dot" style="background:#9FE1CB"></span>ย่อยอาหาร 0-4h</span>
+        <span><span class="phase-dot" style="background:#5DCAA5"></span>เผาไกลโคเจน 4-12h</span>
+        <span><span class="phase-dot" style="background:#1D9E75"></span>คีโตน+Autophagy 16h+</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-circadian" class="section">
+    <div class="insight blue" style="margin-bottom:1rem">
+      <i class="ti ti-info-circle insight-icon" style="color:#185FA5" aria-hidden="true"></i>
+      <div class="insight-text">Early TRE ช่วงเช้า-บ่ายให้ประสิทธิภาพเมตาบอลิซึมสูงกว่า Late TRE อย่างมีนัยสำคัญ อิงจาก RCT 40 รายการ กลุ่มตัวอย่าง 3,250+ ราย</div>
+    </div>
+    <div class="card">
+      <p style="font-size:14px;font-weight:500;margin-bottom:12px">ประเภทวิถีชีวิตของคุณ</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <button id="ls-normal" class="btn-secondary" style="width:auto;padding:7px 16px;border:2px solid #1D9E75;color:#0F6E56;background:#E1F5EE;font-weight:500" onclick="setLifestyle('normal')">
+          <i class="ti ti-sun" aria-hidden="true"></i> ทำงานปกติ (กลางวัน)
+        </button>
+        <button id="ls-shift" class="btn-secondary" style="width:auto;padding:7px 16px;margin-top:0" onclick="setLifestyle('shift')">
+          <i class="ti ti-moon" aria-hidden="true"></i> กะกลางคืน (Shift)
+        </button>
+      </div>
+      <div id="lifestyle-detail"></div>
+    </div>
+
+    <div class="card">
+      <p style="font-size:14px;font-weight:500;margin-bottom:4px">นาฬิกา 24 ชั่วโมง — หน้าต่างการกินที่แนะนำ</p>
+      <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">ลากเพื่อดูแต่ละช่วงเวลา</p>
+      <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap">
+        <label style="font-size:13px;color:var(--color-text-secondary)">เวลาตื่นนอน:</label>
+        <select class="select-el" id="wake-time" onchange="renderCircadian()" style="flex:1">
+          <option value="5">05:00</option><option value="6">06:00</option><option value="7" selected>07:00</option>
+          <option value="8">08:00</option><option value="9">09:00</option>
+        </select>
+        <label style="font-size:13px;color:var(--color-text-secondary)">โปรโตคอล:</label>
+        <select class="select-el" id="circ-proto" onchange="renderCircadian()" style="flex:1">
+          <option value="16">TRE 16:8</option><option value="14">TRE 14:10</option><option value="10">TRE 10:14 (กะดึก)</option>
+        </select>
+      </div>
+      <canvas id="circ-canvas" width="600" height="160" style="width:100%;border-radius:var(--border-radius-md)"></canvas>
+      <div id="circ-legend" style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin-top:8px;color:var(--color-text-secondary)">
+        <span><span class="phase-dot" style="background:#1D9E75"></span>ช่วงกิน (Eating window)</span>
+        <span><span class="phase-dot" style="background:#E6F1FB;border:1px solid #B5D4F4"></span>ช่วงอด (Fasting)</span>
+        <span><span class="phase-dot" style="background:#FAEEDA;border:1px solid #FAC775"></span>ช่วงนอน</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <p style="font-size:14px;font-weight:500;margin-bottom:10px">เลือกโปรโตคอล</p>
+      <div class="proto-grid" id="proto-grid-circ"></div>
+      <button class="btn-primary" onclick="applyProto()"><i class="ti ti-check" aria-hidden="true"></i> ใช้โปรโตคอลนี้</button>
+    </div>
+  </div>
+
+  <div id="tab-meal" class="section">
+    <div class="card" style="padding-bottom:.75rem">
+      <p style="font-size:14px;font-weight:500;margin-bottom:10px">งบประมาณต่อวัน</p>
+      <div style="display:flex;gap:8px">
+        <button id="budget-low" onclick="setBudget('low')" style="flex:1;padding:10px;border-radius:var(--border-radius-md);border:2px solid #1D9E75;background:#E1F5EE;color:#0F6E56;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-sans)">
+          <i class="ti ti-coin" aria-hidden="true"></i><br>ประหยัด<br><span style="font-size:11px;font-weight:400">150–300 บาท/วัน</span>
+        </button>
+        <button id="budget-high" onclick="setBudget('high')" style="flex:1;padding:10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-sans)">
+          <i class="ti ti-diamond" aria-hidden="true"></i><br>พรีเมียม<br><span style="font-size:11px;font-weight:400">1,000+ บาท/วัน</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <p style="font-size:14px;font-weight:500">แผนมื้ออาหาร (Low GI)</p>
+        <span id="budget-label" style="font-size:11px;padding:3px 10px;border-radius:99px;background:#E1F5EE;color:#0F6E56">ประหยัด</span>
+      </div>
+      <div id="meal-list"></div>
+    </div>
+
+    <div class="card">
+      <p style="font-size:14px;font-weight:500;margin-bottom:10px">ค่า GI เปรียบเทียบ</p>
+      <div id="gi-table"></div>
+    </div>
+
+    <div class="card">
+      <p style="font-size:14px;font-weight:500;margin-bottom:10px">วัตถุดิบแนะนำ vs หลีกเลี่ยง</p>
+      <div id="food-tags"></div>
+    </div>
+
+    <div class="insight amber">
+      <i class="ti ti-alert-triangle insight-icon" style="color:#854F0B" aria-hidden="true"></i>
+      <div class="insight-text" style="color:#633806">ผู้ป่วยเบาหวาน สตรีมีครรภ์ ผู้มีประวัติ Eating disorders ควรปรึกษาแพทย์ก่อนเริ่ม IF ทุกกรณี</div>
+    </div>
+  </div>
+
+  <div id="tab-stats" class="section">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem">
+      <div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">สตรีคต่อเนื่อง</div>
+        <div style="font-size:36px;font-weight:500;color:#BA7517" id="streak-display">0 <span style="font-size:20px">🔥</span></div>
+      </div>
+      <div style="flex:1">
+        <div class="insight amber" style="margin:0">
+          <i class="ti ti-trophy insight-icon" style="color:#BA7517" aria-hidden="true"></i>
+          <div class="insight-text" id="streak-msg">เริ่มอดอาหารครั้งแรกเพื่อสะสมสตรีค!</div>
+        </div>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-val" id="s-total">0</div><div class="stat-label">ครั้งสำเร็จ</div></div>
+      <div class="stat-card"><div class="stat-val" id="s-avg">0h</div><div class="stat-label">เฉลี่ย/ครั้ง</div></div>
+      <div class="stat-card"><div class="stat-val" id="s-total-h">0h</div><div class="stat-label">ชั่วโมงรวม</div></div>
+    </div>
+    <div class="card">
+      <p style="font-size:14px;font-weight:500;margin-bottom:10px">ประวัติล่าสุด</p>
+      <div id="history-list"><p style="font-size:13px;color:var(--color-text-secondary);text-align:center;padding:1rem 0">ยังไม่มีประวัติ</p></div>
+    </div>
+    <div class="card">
+      <p style="font-size:14px;font-weight:500;margin-bottom:10px">กระบวนการในร่างกายตามเวลา</p>
+      <div id="body-timeline"></div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+const CHECKS = [false,false,false,false];
+const PROTOS = [
+  {id:'16:8',name:'TRE 16:8',ratio:'16:8',fast:16,eat:8,detail:'มือใหม่แนะนำ',loss:'0.95–8.6%',diff:'ต่ำ',mech:'ลดดื้ออินซูลิน'},
+  {id:'5:2',name:'5:2 Diet',ratio:'5:2',fast:null,eat:null,detail:'ยืดหยุ่นสูง',loss:'1.7–7.97%',diff:'ปานกลาง',mech:'กระตุ้น BAT ลดอักเสบ'},
+  {id:'ADF',name:'ADF',ratio:'วันเว้นวัน',fast:null,eat:null,detail:'ประสิทธิภาพสูง',loss:'0.77–12.97%',diff:'สูง',mech:'AMPK สูง สงวน lean mass'},
+  {id:'OMAD',name:'OMAD',ratio:'23:1',fast:23,eat:1,detail:'ระดับสูงเท่านั้น',loss:'ฉับพลัน',diff:'สูงสุด',mech:'คีโตสิสลึก Autophagy ต่อเนื่อง'}
+];
+const MEALS = {
+  low:[
+    {time:'09:00',name:'ข้าวกล้อง 150g + ไข่ต้ม 2 ฟอง + อกไก่ย่าง 100g',badge:'มื้อแรก',cal:'~420 kcal'},
+    {time:'13:00',name:'แกงเปรอะ (149 kcal/ถ้วย) + ปลาทูต้ม + ข้าวกล้อง',badge:'กลางวัน',cal:'~380 kcal'},
+    {time:'16:30',name:'อกไก่นึ่งซีอิ๊ว 150g + เต้าหู้แข็ง + ผักกาดหอม',badge:'มื้อสุดท้าย',cal:'~350 kcal'}
+  ],
+  high:[
+    {time:'08:00',name:'สลัดอะโวคาโด + อกไก่อบ + แป้งตอร์ติยา + มอสซาเรลลาไขมันต่ำ',badge:'มื้อแรก',cal:'~480 kcal'},
+    {time:'12:00',name:'แซลมอนรมควันนอร์เวย์ + ครีมคาเวียร์สกัด + ผักใบเขียว',badge:'กลางวัน',cal:'~420 kcal'},
+    {time:'15:00',name:'ปลากะพงอบ + เนื้อปูม้าก้อน + น้ำสลัดงาญี่ปุ่น',badge:'มื้อสุดท้าย',cal:'~460 kcal'}
+  ]
+};
+const GI_DATA = [
+  {food:'ข้าวกล้อง',gi:50,color:'#1D9E75'},{food:'ข้าวเจ้า',gi:72,color:'#EF9F27'},
+  {food:'ข้าวเหนียว',gi:98,color:'#E24B4A'},{food:'ฟักทอง',gi:64,color:'#EF9F27'},
+  {food:'ถั่วลิสง',gi:14,color:'#1D9E75'},{food:'เต้าหู้',gi:15,color:'#1D9E75'},
+  {food:'ขนมปังขาว',gi:75,color:'#E24B4A'},{food:'อะโวคาโด',gi:10,color:'#1D9E75'}
+];
+const FOOD_GOOD = ['ข้าวกล้อง/ข้าว กข 43','ไข่ไก่ต้ม','อกไก่สด','ปลาทู','เต้าหู้แข็ง','แกงเปรอะ','ฟักทอง','ถั่วลิสง','ผักพื้นบ้าน','แซลมอนรมควัน','อะโวคาโด'];
+const FOOD_BAD = ['ข้าวเหนียว (GI=98)','น้ำหวาน/น้ำอัดลม','ขนมปังขาว','ไขมันทรานส์','ขนมขบเคี้ยว','อาหารแปรรูปสูง'];
+const TIMELINE = [
+  {h:'0–4h',c:'#E1F5EE',txt:'ย่อยอาหาร ระดับอินซูลินสูง กลูโคสเป็นพลังงานหลัก'},
+  {h:'4–12h',c:'#B5D4F4',txt:'ไกลโคเจนในตับถูกใช้งาน อินซูลินลดลง'},
+  {h:'12–14h',c:'#FAEEDA',txt:'ไกลโคเจนหมด เริ่ม Lipolysis ผลิตคีโตนบอดีส์'},
+  {h:'16–18h',c:'#EEEDFE',txt:'Autophagy เริ่มทำงาน AMPK สูง mTOR ต่ำ'},
+  {h:'24h+',c:'#E1F5EE',txt:'Chaperone-Mediated Autophagy กำจัดโปรตีนเสียหาย ชะลอวัย'}
+];
+
+// โหลดข้อมูลจาก LocalStorage
+const defaultST = {running:false,startTime:null,elapsed:0,proto:'16:8',history:[],streak:0,budget:'low',lifestyle:'normal', passedSafety: false};
+let ST = JSON.parse(localStorage.getItem('ifAppST')) || defaultST;
+ST.interval = null; // รีเซ็ต interval ทุกครั้งที่โหลดหน้าใหม่
+
+function saveST() {
+  const dataToSave = { ...ST };
+  delete dataToSave.interval; // ไม่ต้องเซฟ object ของ interval
+  localStorage.setItem('ifAppST', JSON.stringify(dataToSave));
+}
+
+// เมื่อโหลดหน้าเว็บ
+window.onload = () => {
+  if (ST.passedSafety) {
+    document.getElementById('safety-screen').style.display='none';
+    document.getElementById('main-app').style.display='block';
+  }
+  applyProtoState();
+  setLifestyle(ST.lifestyle);
+  setBudget(ST.budget);
+  renderAll();
+
+  // หากมีการจับเวลาค้างไว้ ให้เดินต่อ
+  if (ST.running && ST.startTime) {
+    document.getElementById('main-btn').innerHTML='<i class="ti ti-player-stop" aria-hidden="true"></i> สิ้นสุดการอด';
+    document.getElementById('main-btn').style.background='#A32D2D';
+    document.getElementById('phase-insight').style.display='flex';
+    ST.interval = setInterval(updateTimer, 1000);
+    updateTimer(); // อัปเดตทันที 1 ครั้ง
+  }
+};
+
+function toggleCheck(i){
+  CHECKS[i]=!CHECKS[i];
+  const el=document.getElementById('chk-'+i);
+  el.classList.toggle('checked',CHECKS[i]);
+  const any=CHECKS.some(Boolean);
+  document.getElementById('safety-warning').style.display=any?'flex':'none';
+  const msgs=['สตรีมีครรภ์/ให้นมบุตรควรหลีกเลี่ยง IF','ผู้ป่วยเบาหวานที่ใช้อินซูลินเสี่ยง Hypoglycemia อันตรายถึงชีวิต','ผู้มีประวัติ Eating disorders ไม่ควรทำ IF','ผู้สูงอายุควรอยู่ในการดูแลของนักโภชนาการ'];
+  const active=msgs.filter((_,j)=>CHECKS[j]);
+  document.getElementById('safety-warn-text').textContent=active.join(' · ');
+  const btn=document.getElementById('safety-btn');
+  btn.textContent=any?'ดำเนินการต่อ (ไม่แนะนำ)':'ฉันไม่มีข้อใดข้างต้น — เริ่มใช้งาน';
+  btn.style.background=any?'#A32D2D':'#1D9E75';
+}
+function passSafety(){
+  ST.passedSafety = true;
+  saveST();
+  document.getElementById('safety-screen').style.display='none';
+  document.getElementById('main-app').style.display='block';
+  renderAll();
+}
+function passSafetyAnyway(){passSafety();}
+function resetSafety(){
+  ST.passedSafety = false;
+  saveST();
+  document.getElementById('safety-screen').style.display='block';
+  document.getElementById('main-app').style.display='none';
+}
+
+function switchTab(n){
+  document.querySelectorAll('.tab').forEach((t,i)=>{t.classList.toggle('active',['timer','circadian','meal','stats'][i]===n)});
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+n).classList.add('active');
+  if(n==='circadian')renderCircadian();
+  if(n==='stats')renderStats();
+  if(n==='meal')renderMeals();
+}
+
+function setLifestyle(t){
+  ST.lifestyle=t;
+  saveST();
+  document.getElementById('ls-normal').style.cssText=t==='normal'?'flex:1;padding:10px;border-radius:var(--border-radius-md);border:2px solid #1D9E75;background:#E1F5EE;color:#0F6E56;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-sans)':'flex:1;padding:10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary);font-size:13px;cursor:pointer;font-family:var(--font-sans)';
+  document.getElementById('ls-shift').style.cssText=t==='shift'?'flex:1;padding:10px;border-radius:var(--border-radius-md);border:2px solid #185FA5;background:#E6F1FB;color:#0C447C;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-sans)':'flex:1;padding:10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary);font-size:13px;cursor:pointer;font-family:var(--font-sans)';
+  const d=document.getElementById('lifestyle-detail');
+  if(t==='normal'){
+    d.innerHTML=`<div class="insight green"><i class="ti ti-sun insight-icon" style="color:#1D9E75" aria-hidden="true"></i><div><div class="insight-title" style="color:#0F6E56">eTRE 16:8 แนะนำสำหรับคนทำงานปกติ</div><div class="insight-text" style="color:#085041">เริ่มกินหลังตื่น 1-2 ชม. หยุดก่อน 17:00 น. จาก RCT 40 รายการพบว่า eTRE ลดน้ำตาล ลด HOMA-IR และลดเลปตินดีกว่า Late TRE อย่างมีนัยสำคัญ</div></div></div>`;
+  }else{
+    d.innerHTML=`<div class="insight blue"><i class="ti ti-moon insight-icon" style="color:#185FA5" aria-hidden="true"></i><div><div class="insight-title" style="color:#0C447C">5:2 หรือ TRE 10 ชม. กลางวัน สำหรับกะดึก</div><div class="insight-text" style="color:#185FA5">อิงจากโครงการ SWIFt Trial — ลดน้ำหนักเฉลี่ย 5.4 กก. ใน 24 สัปดาห์ จัดหน้าต่างกิน 10 ชม. ในช่วงกลางวัน ลดการอักเสบจาก Circadian disruption ได้อย่างมีนัยสำคัญ</div></div></div>`;
+  }
+  renderCircadian();
+  document.getElementById('circ-proto').value=t==='normal'?'16':'10';
+  renderProtoGrid();
+}
+
+function renderProtoGrid(){
+  document.getElementById('proto-grid-circ').innerHTML=PROTOS.map(p=>`
+    <div class="proto-card ${p.id===ST.proto?'sel':''}" onclick="selProto('${p.id}')">
+      <div class="p-name">${p.name}</div><div class="p-ratio">${p.ratio}</div>
+      <div class="p-detail">${p.detail}</div>
+      <div style="font-size:11px;color:#1D9E75;margin-top:4px">${p.loss}</div>
+    </div>`).join('');
+}
+function selProto(id){ST.proto=id; saveST(); renderProtoGrid();}
+
+function applyProtoState() {
+  const p=PROTOS.find(x=>x.id===ST.proto) || PROTOS[0];
+  document.getElementById('cur-proto-name').textContent=p.name+(p.id==='16:8'?' — Early TRE (แนะนำ)':'');
+  document.getElementById('cur-proto-desc').textContent=`อด ${p.fast||'—'} ชม. · กิน ${p.eat||'—'} ชม. · ${p.mech}`;
+}
+
+function applyProto(){
+  applyProtoState();
+  switchTab('timer');
+}
+
+function renderCircadian(){
+  const canvas=document.getElementById('circ-canvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const wake=parseInt(document.getElementById('wake-time').value)||7;
+  const fastHrs=parseInt(document.getElementById('circ-proto').value)||16;
+  const eatHrs=24-fastHrs;
+  const eatStart=wake+1;
+  const eatEnd=eatStart+eatHrs;
+  const sleepStart=wake+17;
+  const sleepEnd=wake+24;
+  const toX=h=>((h%24)/24)*W;
+  ctx.fillStyle='#E6F1FB';ctx.fillRect(0,20,W,H-40);
+  ctx.fillStyle='#FAEEDA';
+  const sS=toX(sleepStart),sE=toX(sleepEnd%24);
+  if(sE>sS){ctx.fillRect(sS,20,sE-sS,H-40);}
+  else{ctx.fillRect(sS,20,W-sS,H-40);ctx.fillRect(0,20,sE,H-40);}
+  ctx.fillStyle='#1D9E75';
+  const eS=toX(eatStart),eE=toX(eatEnd%24);
+  if(eE>eS){ctx.fillRect(eS,20,eE-eS,H-40);}
+  else{ctx.fillRect(eS,20,W-eS,H-40);ctx.fillRect(0,20,eE,H-40);}
+  ctx.strokeStyle='var(--color-border-tertiary)';ctx.lineWidth=.5;
+  for(let h=0;h<24;h++){
+    const x=toX(h);ctx.beginPath();ctx.moveTo(x,10);ctx.lineTo(x,H-10);ctx.stroke();
+    if(h%3===0){ctx.fillStyle='var(--color-text-secondary)';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText(h+':00',x,H-2);}
+  }
+  ctx.strokeStyle='#1D9E75';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(toX(eatStart),15);ctx.lineTo(toX(eatStart),H-15);ctx.stroke();
+  ctx.strokeStyle='#0F6E56';
+  ctx.beginPath();ctx.moveTo(toX(eatEnd%24),15);ctx.lineTo(toX(eatEnd%24),H-15);ctx.stroke();
+  ctx.fillStyle='#085041';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+  const midEat=((eatStart+Math.min(eatEnd,24))/2);
+  ctx.fillText('กิน '+eatHrs+'h',toX(midEat),H/2+2);
+  ctx.fillStyle='#0C447C';ctx.font='11px sans-serif';
+  ctx.fillText(String(eatStart%24).padStart(2,'0')+':00',toX(eatStart),10);
+  ctx.fillText(String(eatEnd%24).padStart(2,'0')+':00',toX(eatEnd%24),10);
+}
+
+function setBudget(b){
+  ST.budget=b;
+  saveST();
+  document.getElementById('budget-low').style.cssText=b==='low'?'flex:1;padding:10px;border-radius:var(--border-radius-md);border:2px solid #1D9E75;background:#E1F5EE;color:#0F6E56;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-sans)':'flex:1;padding:10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary);font-size:13px;cursor:pointer;font-family:var(--font-sans)';
+  document.getElementById('budget-high').style.cssText=b==='high'?'flex:1;padding:10px;border-radius:var(--border-radius-md);border:2px solid #1D9E75;background:#E1F5EE;color:#0F6E56;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-sans)':'flex:1;padding:10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary);font-size:13px;cursor:pointer;font-family:var(--font-sans)';
+  document.getElementById('budget-label').textContent=b==='low'?'ประหยัด':'พรีเมียม';
+  document.getElementById('budget-label').style.cssText=b==='low'?'font-size:11px;padding:3px 10px;border-radius:99px;background:#E1F5EE;color:#0F6E56':'font-size:11px;padding:3px 10px;border-radius:99px;background:#EEEDFE;color:#3C3489';
+  renderMeals();
+}
+
+function renderMeals(){
+  const m=MEALS[ST.budget];
+  document.getElementById('meal-list').innerHTML=m.map(x=>`
+    <div class="meal-row">
+      <span class="meal-time">${x.time}</span>
+      <div style="flex:1"><div class="meal-desc">${x.name}</div><div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">${x.cal}</div></div>
+      <span class="meal-badge">${x.badge}</span>
+    </div>`).join('');
+  const maxGI=98;
+  document.getElementById('gi-table').innerHTML=GI_DATA.map(g=>{
+    const w=Math.round(g.gi/maxGI*100);
+    return`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+      <span style="font-size:12px;min-width:80px;color:var(--color-text-primary)">${g.food}</span>
+      <div style="flex:1;height:8px;background:var(--color-background-secondary);border-radius:99px;overflow:hidden">
+        <div style="width:${w}%;height:100%;background:${g.color};border-radius:99px"></div>
+      </div>
+      <span style="font-size:12px;font-weight:500;min-width:30px;text-align:right;color:${g.color}">${g.gi}</span>
+    </div>`;}).join('');
+  document.getElementById('food-tags').innerHTML=
+    '<p style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px">แนะนำ (Low GI / โปรตีนสูง)</p>'+
+    FOOD_GOOD.map(f=>`<span class="food-tag good"><i class="ti ti-check" style="font-size:12px" aria-hidden="true"></i>${f}</span>`).join('')+
+    '<p style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin:10px 0 6px">หลีกเลี่ยง (High GI / ทำ insulin spike)</p>'+
+    FOOD_BAD.map(f=>`<span class="food-tag bad"><i class="ti ti-x" style="font-size:12px" aria-hidden="true"></i>${f}</span>`).join('');
+}
+
+function toggleFast(){
+  if(!ST.running){
+    ST.running=true;ST.startTime=Date.now();ST.elapsed=0;
+    saveST();
+    document.getElementById('main-btn').innerHTML='<i class="ti ti-player-stop" aria-hidden="true"></i> สิ้นสุดการอด';
+    document.getElementById('main-btn').style.background='#A32D2D';
+    document.getElementById('phase-insight').style.display='flex';
+    ST.interval=setInterval(updateTimer,1000);
+  }else{
+    clearInterval(ST.interval);ST.running=false;
+    const h=ST.elapsed/3600;
+    const p=PROTOS.find(x=>x.id===ST.proto) || PROTOS[0];
+    const target=p.fast||16;
+    const ok=h>=target*.9;
+    ST.history.unshift({date:new Date().toLocaleDateString('th-TH'),hours:h.toFixed(1),success:ok});
+    if(ok)ST.streak++;else ST.streak=0;
+    
+    // Save history and reset
+    ST.startTime = null; ST.elapsed = 0;
+    saveST();
+
+    document.getElementById('main-btn').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> เริ่มการอดอาหาร';
+    document.getElementById('main-btn').style.background='#1D9E75';
+    document.getElementById('timer-display').textContent='00:00:00';
+    document.getElementById('ring-prog').setAttribute('stroke-dashoffset','534');
+    document.getElementById('ring-pct').textContent='0%';
+    document.getElementById('ring-status').textContent='ยังไม่เริ่ม';
+    document.getElementById('phase-insight').style.display='none';
+    document.getElementById('phase-hrs-label').textContent='0 / '+(p.fast||16)+' ชม.';
+    renderStats();
+  }
+}
+
+function updateTimer(){
+  if (!ST.startTime) return;
+  ST.elapsed=Math.floor((Date.now()-ST.startTime)/1000);
+  const h=Math.floor(ST.elapsed/3600),m=Math.floor((ST.elapsed%3600)/60),s=ST.elapsed%60;
+  document.getElementById('timer-display').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  const p=PROTOS.find(x=>x.id===ST.proto) || PROTOS[0];
+  const target=(p.fast||16)*3600;
+  const pct=Math.min(100,Math.round(ST.elapsed/target*100));
+  document.getElementById('ring-pct').textContent=pct+'%';
+  document.getElementById('ring-prog').setAttribute('stroke-dashoffset',(534-534*pct/100).toFixed(1));
+  document.getElementById('ring-status').textContent=h+'h '+m+'m';
+  document.getElementById('phase-hrs-label').textContent=h+' / '+(p.fast||16)+' ชม.';
+  const hrs=ST.elapsed/3600;
+  let phase,body,col,icon;
+  if(hrs<4){phase='ย่อยอาหาร';body='ร่างกายใช้กลูโคสจากมื้อที่รับประทาน อินซูลินสูง';col='green';icon='ti-salad';}
+  else if(hrs<12){phase='เผาไกลโคเจน';body='ตับสลายไกลโคเจนส่งกลูโคสทั่วร่างกาย อินซูลินเริ่มลด';col='blue';icon='ti-battery-charging';}
+  else if(hrs<16){phase='เริ่มเผาไขมัน (Lipolysis)';body='ไกลโคเจนหมด ผลิตคีโตนบอดีส์ ไขมันถูกสลาย';col='amber';icon='ti-flame';}
+  else{phase='Autophagy ทำงาน';body='AMPK สูง mTOR ต่ำ เซลล์กำจัดส่วนเสียหาย กระบวนการชะลอวัย';col='purple';icon='ti-dna';}
+  document.getElementById('phase-insight').className='insight '+col;
+  document.getElementById('phase-title').textContent=phase;
+  document.getElementById('phase-body').textContent=body;
+  document.querySelector('#phase-insight .insight-icon').className='ti '+icon+' insight-icon';
+}
+
+function renderStats(){
+  const s=ST.history.filter(x=>x.success);
+  const tot=ST.history.reduce((a,x)=>a+parseFloat(x.hours),0);
+  document.getElementById('streak-display').innerHTML=ST.streak+' <span style="font-size:20px">🔥</span>';
+  document.getElementById('streak-msg').textContent=ST.streak>=7?'ยอดเยี่ยม! สตรีค 7+ วัน!':ST.streak>0?`ดีมาก! ${ST.streak} วันต่อเนื่อง`:'เริ่มอดอาหารครั้งแรกเพื่อสะสมสตรีค!';
+  document.getElementById('s-total').textContent=s.length;
+  document.getElementById('s-avg').textContent=s.length?(tot/s.length).toFixed(1)+'h':'0h';
+  document.getElementById('s-total-h').textContent=tot.toFixed(0)+'h';
+  document.getElementById('history-list').innerHTML=ST.history.length===0?'<p style="font-size:13px;color:var(--color-text-secondary);text-align:center;padding:1rem 0">ยังไม่มีประวัติ</p>':ST.history.slice(0,7).map(x=>`<div class="history-row"><span>${x.date}</span><span>${x.hours} ชม.</span><span class="badge ${x.success?'done':'fail'}">${x.success?'สำเร็จ':'ยังไม่ถึงเป้า'}</span></div>`).join('');
+  document.getElementById('body-timeline').innerHTML=TIMELINE.map(t=>`
+    <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+      <div style="min-width:52px;text-align:center;padding:3px 6px;border-radius:var(--border-radius-md);background:${t.c};font-size:11px;font-weight:500;color:var(--color-text-primary)">${t.h}</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.5;padding-top:2px">${t.txt}</div>
+    </div>`).join('');
+}
+
+function renderAll(){
+  renderProtoGrid();
+  renderMeals();
+  renderStats();
+}
+</script>
+</body>
+</html>
